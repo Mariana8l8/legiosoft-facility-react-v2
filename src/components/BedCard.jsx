@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BedIcon, DotsIcon } from './Icons.jsx';
 import { statusLabels } from '../data.js';
 import residentAvatar from '../assets/resident-avatar.jpg';
@@ -23,7 +23,22 @@ function Resident({ resident }) {
 
 export default function BedCard({ bed, onEdit, onDelete }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
   const isNotInUse = bed.status === 'notInUse';
+  const isDeleteDisabled = bed.status === 'occupied' || bed.status === 'reserved';
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+
+    function handleOutsideClick(event) {
+      if (!menuRef.current?.contains(event.target)) {
+        setMenuOpen(false);
+      }
+    }
+
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, [menuOpen]);
 
   function handleEdit() {
     setMenuOpen(false);
@@ -31,6 +46,7 @@ export default function BedCard({ bed, onEdit, onDelete }) {
   }
 
   function handleDelete() {
+    if (isDeleteDisabled) return;
     setMenuOpen(false);
     onDelete();
   }
@@ -39,7 +55,7 @@ export default function BedCard({ bed, onEdit, onDelete }) {
     <article className="bed-card">
       <div className="bed-card__top">
         <h3><BedIcon /> {bed.name}</h3>
-        <div className="card-menu-wrap">
+        <div className="card-menu-wrap" ref={menuRef}>
           <button
             className={`icon-button card-menu-button ${menuOpen ? 'card-menu-button--active' : ''}`}
             type="button"
@@ -51,7 +67,15 @@ export default function BedCard({ bed, onEdit, onDelete }) {
           {menuOpen && (
             <div className="card-menu">
               <button type="button" onClick={handleEdit}>Edit</button>
-              <button type="button" className="danger-text" onClick={handleDelete}>Delete</button>
+              <hr />
+              <button
+                type="button"
+                className="danger-text"
+                onClick={handleDelete}
+                disabled={isDeleteDisabled}
+              >
+                Delete
+              </button>
             </div>
           )}
         </div>

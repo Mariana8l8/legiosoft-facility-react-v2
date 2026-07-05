@@ -1,10 +1,12 @@
 import Button from './Button.jsx';
 import Modal from './Modal.jsx';
+import { BookIcon } from './Icons.jsx';
 
 export default function ConfirmDialog({ title, text, onCancel, onConfirm }) {
   return (
     <Modal
       title={title}
+      icon={<BookIcon />}
       onClose={onCancel}
       size="confirm"
       footer={

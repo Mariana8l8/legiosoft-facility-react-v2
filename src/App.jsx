@@ -142,8 +142,8 @@ export default function App() {
 
       {deleteTarget && (
         <ConfirmDialog
-          title={`Delete ${deleteTarget.type}`}
-          text={`Are you sure you want to delete ${deleteTarget.item.name}?`}
+          title={`Delete ${deleteTarget.type}?`}
+          text={`Are you sure you want to delete this ${deleteTarget.type}?`}
           onCancel={() => setDeleteTarget(null)}
           onConfirm={confirmDelete}
         />
